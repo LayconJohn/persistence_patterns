@@ -23,11 +23,22 @@ app.get("tickets/:ticketId", async (req, res) => {
     const ticket = {
         ticketId: ticketData.ticket_id,
         requesterId: ticketData.requester_id,
+        assigneId: ticketData.assignee_id,
         content: ticketData.content,
         status: ticketData.status,
         startDate: ticketData.start_date
     };
     connection.$pool.end();
+});
+
+app.patch("tickets/:ticketId", async (req, res) => {
+    const ticketId = req.params.ticketId
+    const connection = pgp()("postgres://postgres:123456@localhost:5432/app");
+    connection.query(`UPDATE john.ticket SET status = $1, assignee_id = $2 WHERE ticket_id = $3`, ["assigned", req.params.ticketId, req.body.assigneeId]);
+    connection.$pool.end();
+    res.json({
+        ticketId
+    });
 });
 
 app.listen(3000)

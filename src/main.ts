@@ -26,15 +26,28 @@ app.get("tickets/:ticketId", async (req, res) => {
         assigneId: ticketData.assignee_id,
         content: ticketData.content,
         status: ticketData.status,
-        startDate: ticketData.start_date
+        startDate: ticketData.start_date,
+        duration: ticketData.duration,
+        endDate: ticketData.end_date
     };
     connection.$pool.end();
+    res.send(ticket);
 });
 
 app.patch("tickets/:ticketId", async (req, res) => {
-    const ticketId = req.params.ticketId
+    const ticketId = req.params.ticketId;
     const connection = pgp()("postgres://postgres:123456@localhost:5432/app");
-    connection.query(`UPDATE john.ticket SET status = $1, assignee_id = $2 WHERE ticket_id = $3`, ["assigned", req.params.ticketId, req.body.assigneeId]);
+    const [ticketData] = await connection.query(`SELECT * FROM john.ticket WHERE ticket_id = $1`, [req.params.ticketId]);
+
+    if(req.body.status === "assigned") {
+        connection.query(`UPDATE john.ticket SET status = $1, assignee_id = $2 WHERE ticket_id = $3`, ["assigned", req.body.assigneeId, req.params.ticketId]);
+    }
+    if(req.body.status === "closed") {
+        const endDate = new Date();
+        const startDate = ticketData.start_date;
+        const duration = endDate.getTime() - startDate.getTime();
+        connection.query(`UPDATE john.ticket SET status = $1, end_date = $2, duration = $3 WHERE ticket_id = $4`, ["closed", endDate, duration,req.params.ticketId]);
+    }
     connection.$pool.end();
     res.json({
         ticketId

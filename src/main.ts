@@ -1,5 +1,5 @@
 import express from "express";
-import TicketService from "./TicketService";
+import TicketService from "./service/TicketService";
 
 const app = express();
 

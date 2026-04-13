@@ -26,7 +26,7 @@ test("Deve atribuir o ticket a um atendente", async () => {
     const input2 = {
         assigneeId: "9f08797c-a931-406f-96da-cc3a14ee9069",
     };
-    const response2 = await axios.patch(`http://localhost:3000/tickets/${output1.ticketId}`, input2);
+    const response2 = await axios.post(`http://localhost:3000/tickets/${output1.ticketId}/assigne`, input2);
     const output2 = response2.data;
 
     const response3 = await axios.get(`http://localhost:3000/tickets/${output1.ticketId}`);
@@ -47,13 +47,13 @@ test("Deve encerrar um ticket", async () => {
     const input2 = {
         assigneeId: "9f08797c-a931-406f-96da-cc3a14ee9069",
     };
-    const response2 = await axios.patch(`http://localhost:3000/tickets/${output1.ticketId}`, input2);
+    const response2 = await axios.post(`http://localhost:3000/tickets/${output1.ticketId}/assign`, input2);
     const output2 = response2.data;
 
     const input3 = {
         status: "closed"
     }
-    const response3 = await axios.patch(`http://localhost:3000/tickets/${output1.ticketId}`, input3);
+    const response3 = await axios.post(`http://localhost:3000/tickets/${output1.ticketId}/close`, input3);
     const output3 = response3.data;
 
 

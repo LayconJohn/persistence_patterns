@@ -37,7 +37,8 @@ app.get("tickets/:ticketId", async (req, res) => {
 app.post("tickets/:ticketId/assign", async (req, res) => {
     const ticketId = req.params.ticketId;
     const connection = pgp()("postgres://postgres:123456@localhost:5432/app");
-
+    const [ticketData] = await connection.query(`SELECT * FROM john.ticket WHERE ticket_id = $1`, [req.params.ticketId]);
+    if(ticketData.status === "closed") throw new Error("Ticket is closed");
     await connection.query(`UPDATE john.ticket SET status = $1, assignee_id = $2 WHERE ticket_id = $3`, ["assigned", req.body.assigneeId, req.params.ticketId]);
 
     connection.$pool.end();
@@ -50,7 +51,7 @@ app.patch("tickets/:ticketId/close", async (req, res) => {
     const ticketId = req.params.ticketId;
     const connection = pgp()("postgres://postgres:123456@localhost:5432/app");
     const [ticketData] = await connection.query(`SELECT * FROM john.ticket WHERE ticket_id = $1`, [req.params.ticketId]);
-
+    if(ticketData.status === "open") throw new Error("Ticket is not assigned");
     const endDate = new Date();
     const startDate = ticketData.start_date;
     const duration = endDate.getTime() - startDate.getTime();

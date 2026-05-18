@@ -16,7 +16,9 @@ export default class TicketService {
         const ticket = {
             ticketId,
             requesterId,
-            content
+            startDate: new Date(),
+            content,
+            status: "open"
         }
         await this.ticketDAO.save(ticket);
         return ticketId;

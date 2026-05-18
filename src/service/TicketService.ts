@@ -1,4 +1,3 @@
-import pgp from "pg-promise";
 import crypto from "crypto";
 import TicketDAO from "../interface/TicketDAO";
 import TicketDAODatabase from "../implementation/TicketDAODatabase";

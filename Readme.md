@@ -15,3 +15,20 @@ src
 |---- TicketService.ts
 |- main
 
+# model_2/dao_persistence_usecases
+
+Uma forma de otimizar ou facilitar a construção das procedures seria utiizando a criação de usecases:
+
+src
+|- implementation
+|---- TicketDAODatabase.ts
+|- interface
+|---- TicketDAO.ts
+|- service
+|---- TicketService.ts
+|- usecases
+|---- CreateTicket.ts
+|---- GetTicket.ts
+|---- AssignTicket.ts
+|---- CloseTicket.ts
+|- main

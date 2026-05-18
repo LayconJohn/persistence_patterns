@@ -1,53 +1,43 @@
-import crypto from "crypto";
 import TicketDAO from "../interface/TicketDAO";
 import TicketDAODatabase from "../implementation/TicketDAODatabase";
+import { CreateTicketUsecase } from "../usecases/CreateTicket";
+import { GetTicketUsecase } from "../usecases/GetTicket";
+import { AssignTicketUsecase } from "../usecases/AssignTicket";
+import { CloseTicketUsecase } from "../usecases/CloseTicket";
 
 export default class TicketService {
     ticketDAO: TicketDAO;
+    createTicketUSecase: CreateTicketUsecase;
+    getTicketUsecase: GetTicketUsecase;
+    assignTicketUsecase: AssignTicketUsecase;
+    closeTicketUSecase: CloseTicketUsecase;
 
     constructor(
     ) {
-        this.ticketDAO = new TicketDAODatabase()
+        this.ticketDAO = new TicketDAODatabase(),
+        this.createTicketUSecase = new CreateTicketUsecase(this.ticketDAO),
+        this.getTicketUsecase = new GetTicketUsecase(this.ticketDAO),
+        this.assignTicketUsecase = new AssignTicketUsecase(this.ticketDAO),
+        this.closeTicketUSecase = new CloseTicketUsecase(this.ticketDAO)
     }
 
     async createTicket(requesterId: string, content: string){
-        const ticketId = crypto.randomUUID();
-        const ticket = {
-            ticketId,
-            requesterId,
-            startDate: new Date(),
-            content,
-            status: "open"
-        }
-        await this.ticketDAO.save(ticket);
+        const ticketId = await this.createTicketUSecase.execute(requesterId, content)
         return ticketId;
     }
 
     async getTicket(ticketId: string) {
-        const ticket = await this.ticketDAO.get(ticketId);
+        const ticket = await this.getTicketUsecase.execute(ticketId);
         return ticket;
     }
 
     async assignTicket(ticketId: string, assigneeId: string) {
-        const ticket = await this.ticketDAO.get(ticketId);
-        if(ticket.status === "closed") throw new Error("Ticket is closed");
-        ticket.assigneeId = assigneeId;
-        ticket.status = "assigned";
-        await this.ticketDAO.update(ticket)
+        await this.assignTicketUsecase.execute(ticketId, assigneeId);
         return ticketId;
     }
 
     async closeTicket(ticketId: string){
-        const ticket = await this.ticketDAO.get(ticketId);        
-        if(ticket.status === "open") throw new Error("Ticket is not assigned");
-        const endDate = new Date();
-        const startDate = ticket.start_date;
-        const duration = endDate.getTime() - startDate.getTime();
-        ticket.endDate = endDate;
-        ticket.duration = duration;
-        ticket.status = "closed";
-        await this.ticketDAO.update(ticket)
-
+        await this.closeTicketUSecase.execute(ticketId)
         return ticketId;
     }
 }
